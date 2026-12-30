@@ -1,0 +1,7 @@
+size 1440 900
+ready
+layout studio
+tabs vertical
+plugins run plugin.herdr-layout.apply
+wait 800
+shot herdr

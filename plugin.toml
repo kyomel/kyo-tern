@@ -1,0 +1,12 @@
+schema = 1
+id = "herdr-layout"
+name = "Herdr Layout"
+version = "0.1.0"
+description = "Herdr-style layout for Tern: spaces and agents in the sidebar, task tabs on top, and a rounded pane sheet."
+icon = "terminal"
+window = "window.luau"
+styles = ["herdr.css"]
+
+[ui.sidebar]
+entry = "sidebar.luau"
+styles = ["sidebar.css"]

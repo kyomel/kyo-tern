@@ -1,0 +1,213 @@
+:root {
+	--hd-bar: 46px;
+	--hd-sidebar: 268px;
+	--hd-card-radius: 11px;
+	--hd-card-pad: 4px;
+	--hd-bg: light-dark(#f3efe6, #12110f);
+	--hd-panel: light-dark(#e9e3d7, #191816);
+	--hd-card: light-dark(#fbf9f4, #20201c);
+	--hd-ink: light-dark(#1b1915, #f1ede1);
+	--hd-muted: light-dark(#6c665a, #9b9485);
+	--hd-faint: light-dark(#8d8779, #716b5f);
+	--hd-line: light-dark(#d6cfbf, #32302a);
+	--hd-hover: light-dark(#e8e2d6, #24231e);
+	--hd-active: light-dark(#dfd8c9, #2d2b25);
+	--hd-accent: light-dark(#c64a24, #f07a4b);
+	--hd-ok: light-dark(#2c8a58, #58c78a);
+	--hd-warn: light-dark(#b26a00, #f0b04a);
+	--hd-idle: light-dark(#5f7f9e, #7d9bb8);
+}
+
+.hd-brand {
+	flex: none;
+	width: 69px;
+	height: 19px;
+	background-image: url(asset/kyotern-logo.png);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
+/* Herdr shell on Tern's Studio layout with vertical tabs:
+   a full-width top bar with task tabs after the sidebar column,
+   a 268px sidebar carrying the plugin panel, and a rounded pane sheet. */
+html.lay-studio.tabs-v {
+	--vt-w: var(--hd-sidebar) !important;
+	--tn-bar: max(28px, calc(var(--hd-bar) * var(--tn-zoom, 1))) !important;
+}
+
+html.lay-studio.tabs-v #sidebar {
+	top: 0;
+	left: 0;
+	right: auto;
+	bottom: 0;
+	width: var(--vt-w);
+	padding: calc(var(--tn-bar) / var(--tn-zoom, 1)) 0 0 !important;
+	background: var(--hd-bg);
+	border-right: 1px solid var(--hd-line);
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	box-sizing: border-box;
+	overflow: hidden;
+	transform: none !important;
+	visibility: visible !important;
+}
+
+html.lay-studio.tabs-v #sidebar > :not(.plugin-mount) {
+	display: none !important;
+}
+
+html.lay-studio.tabs-v #sidebar > .plugin-mount[data-plugin="herdr-layout"] {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	width: 100%;
+	height: 100%;
+}
+
+html.lay-studio.tabs-v #sidebar > .plugin-mount[data-plugin="herdr-layout"] > .plugin-ui {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+html.lay-studio.tabs-v #tabbar {
+	left: 0;
+	right: 0;
+	width: auto;
+	height: calc(var(--tn-bar) / var(--tn-zoom, 1));
+	padding: 0 8px 0 0;
+	background: var(--hd-bg);
+	border-bottom: 1px solid var(--hd-line);
+	z-index: 30;
+}
+
+html.lay-studio.tabs-v #tabbar .tb-in {
+	height: 100%;
+	align-items: center;
+	gap: 0;
+	padding-left: calc(var(--hd-sidebar) + 6px);
+}
+
+html.lay-studio.tabs-v #tabbar .tb-lead,
+html.lay-studio.tabs-v #tabbar .tn-peers,
+html.lay-studio.tabs-v #tabbar .tn-session-tab,
+html.lay-studio.tabs-v #tabbar .tn-host-tab,
+html.lay-studio.tabs-v #tabbar .tb-files,
+html.lay-studio.tabs-v #tabbar .tb-set,
+html.lay-studio.tabs-v #tabbar .tb-sp,
+html.lay-studio.tabs-v #tabbar .tb-cmd {
+	display: none !important;
+}
+
+html.lay-studio.tabs-v #tabbar .tb-tabs {
+	display: none !important;
+}
+
+html.lay-studio.tabs-v #tabbar .tb-add,
+html.lay-studio.tabs-v #tabbar .tb-blocks {
+	display: none !important;
+}
+
+html.lay-studio.tabs-v #tabbar .tb-tools {
+	display: flex !important;
+	flex: none;
+	align-items: center;
+	gap: 2px;
+	margin-left: auto !important;
+}
+
+
+/* The sidebar carries the palette and Settings, and each pane header carries
+   its split buttons. Keep only Find in the top bar to avoid duplicate tools. */
+html.lay-studio.tabs-v #tabbar .tb-tools > .icon-btn:not(.tb-find) {
+	display: none !important;
+}
+
+html.lay-studio.tabs-v #tabbar .tb-tools > .icon-btn {
+	color: var(--hd-muted);
+}
+
+html.lay-studio.tabs-v #tabbar .tb-tools > .icon-btn:hover {
+	background: var(--hd-hover);
+	color: var(--hd-ink);
+}
+
+html.lay-studio.tabs-v #panel {
+	left: 0;
+	background: var(--hd-panel);
+}
+
+html.lay-studio.tabs-v .tn-stage {
+	top: calc(var(--tn-bar) + 4px);
+	left: calc(var(--vt-room) * var(--tn-zoom, 1) + 4px);
+	right: 4px;
+	bottom: 4px;
+}
+
+html.lay-studio.tabs-v.tn-widgets .tn-stage {
+	bottom: calc(26px * var(--tn-zoom, 1) + var(--tn-wg-lift, 0px) + 4px);
+}
+
+html.lay-studio.tabs-v #widgetbar {
+	background: var(--hd-bg);
+	border-top: 1px solid var(--hd-line);
+	color: var(--hd-muted);
+}
+
+html.lay-studio.tabs-v .tn-stage .tn-pane:not(.pip, .glimpse) {
+	padding: var(--hd-card-pad) !important;
+	box-sizing: border-box;
+}
+
+html.lay-studio.tabs-v .tn-stage .tn-pane:not(.pip, .glimpse)::before {
+	content: '';
+	position: absolute;
+	inset: var(--hd-card-pad);
+	pointer-events: none;
+	border-radius: var(--hd-card-radius);
+	box-shadow:
+		0 0 0 1px var(--hd-line),
+		0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 30%));
+}
+
+html.lay-studio.tabs-v .tn-stage .tn-pane:not(.pip, .glimpse) .tn-body {
+	border-radius: var(--hd-card-radius);
+	overflow: hidden;
+	background: var(--hd-card);
+}
+
+html.lay-studio.tabs-v .tn-stage .tn-pane.headed .tn-head {
+	border-radius: var(--hd-card-radius) var(--hd-card-radius) 0 0;
+	background: var(--hd-card);
+	color: var(--hd-muted);
+	box-shadow: inset 0 -1px 0 var(--hd-line);
+}
+
+html.lay-studio.tabs-v .tn-stage .tn-pane.headed .tn-body {
+	border-radius: 0 0 var(--hd-card-radius) var(--hd-card-radius);
+}
+
+html.lay-studio.tabs-v .tn-div::before {
+	display: block;
+	border-radius: 1px;
+	background: transparent;
+}
+
+html.lay-studio.tabs-v .tn-div.row::before {
+	top: 4px;
+	bottom: 4px;
+}
+
+html.lay-studio.tabs-v .tn-div.col::before {
+	left: 4px;
+	right: 4px;
+}
+
+html.lay-studio.tabs-v .tn-div:hover::before,
+html.lay-studio.tabs-v .tn-div.dragging::before {
+	background: var(--hd-accent);
+}
