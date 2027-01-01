@@ -1,6 +1,11 @@
 local MOUNT_ID = "sidebar"
 local SAVED_KEY = "saved_layout"
 local APPLIED_KEY = "layout_applied"
+local SIDEBAR_WIDTH_KEY = "sidebar_width"
+local SIDEBAR_WIDTH_DEFAULT = 268
+local SIDEBAR_WIDTH_MIN = 200
+local SIDEBAR_WIDTH_MAX = 480
+local SIDEBAR_WIDTH_STEP = 20
 
 local function basename(path)
 	if type(path) ~= "string" or path == "" then
@@ -202,6 +207,44 @@ end
 
 local function save_space_order(ids)
 	tern.kv.set(SPACE_ORDER_KEY, ids)
+end
+
+local function sidebar_width()
+	local n = tonumber(tern.kv.get(SIDEBAR_WIDTH_KEY))
+	if not n then
+		return SIDEBAR_WIDTH_DEFAULT
+	end
+	n = math.floor(n + 0.5)
+	if n < SIDEBAR_WIDTH_MIN then
+		return SIDEBAR_WIDTH_MIN
+	end
+	if n > SIDEBAR_WIDTH_MAX then
+		return SIDEBAR_WIDTH_MAX
+	end
+	return n
+end
+
+local function apply_sidebar_width()
+	local width = sidebar_width()
+	local source = ""
+	if width ~= SIDEBAR_WIDTH_DEFAULT then
+		source = ":root{--hd-sidebar:" .. tostring(width) .. "px}"
+	end
+	pcall(function()
+		tern.css("sidebar-width", source)
+	end)
+end
+
+local function adjust_sidebar_width(cx, dir)
+	local width = sidebar_width() + dir * SIDEBAR_WIDTH_STEP
+	if width < SIDEBAR_WIDTH_MIN then
+		width = SIDEBAR_WIDTH_MIN
+	end
+	if width > SIDEBAR_WIDTH_MAX then
+		width = SIDEBAR_WIDTH_MAX
+	end
+	tern.kv.set(SIDEBAR_WIDTH_KEY, width)
+	apply_sidebar_width()
 end
 
 local function build_model(cx)
@@ -461,6 +504,7 @@ local function build_model(cx)
 		counts = counts,
 		summary = table.concat(parts, " · "),
 		agent_meta = if #agents == 0 then "none yet" else (tostring(#agents) .. (if #agents == 1 then " agent" else " agents")),
+		sidebar_width = sidebar_width(),
 	}
 end
 
@@ -469,7 +513,7 @@ local function refresh(cx)
 		tern.ui.update(MOUNT_ID, build_model(cx))
 	end)
 	if not ok then
-		tern.log.warn("herdr: refresh failed: " .. tostring(err))
+		tern.log.warn("kyotern: refresh failed: " .. tostring(err))
 	end
 end
 
@@ -497,21 +541,21 @@ local function apply_layout(cx, quiet)
 	local ok, err = request_layout(cx)
 	if not ok then
 		if not quiet then
-			cx:toast("error", "Herdr: layout not applied", err)
+			cx:toast("error", "KyoTern: layout not applied", err)
 		end
 		return
 	end
 	tern.kv.set(APPLIED_KEY, true)
 	refresh(cx)
 	if not quiet then
-		cx:toast("success", "Herdr layout applied")
+		cx:toast("success", "KyoTern layout applied")
 	end
 end
 
 local function restore_layout(cx)
 	local saved = tern.kv.get(SAVED_KEY)
 	if type(saved) ~= "table" then
-		cx:toast("info", "Herdr", "No saved layout to restore")
+		cx:toast("info", "KyoTern", "No saved layout to restore")
 		return
 	end
 	local patch = {}
@@ -525,16 +569,17 @@ local function restore_layout(cx)
 		cx.settings:set_many(patch)
 	end)
 	if not ok then
-		cx:toast("error", "Herdr: layout not restored", tostring(err))
+		cx:toast("error", "KyoTern: layout not restored", tostring(err))
 		return
 	end
 	tern.kv.set(SAVED_KEY, {})
 	tern.kv.set(APPLIED_KEY, true)
 	refresh(cx)
-	cx:toast("success", "Herdr layout restored")
+	cx:toast("success", "KyoTern layout restored")
 end
 
 local function auto_apply(cx)
+	apply_sidebar_width()
 	if tern.kv.get(APPLIED_KEY) == true then
 		refresh(cx)
 		return
@@ -586,7 +631,7 @@ local function new_space(cx)
 		return cx.sessions:create({ name = name, cwd = focused_cwd(cx) })
 	end)
 	if not ok then
-		cx:toast("error", "Herdr: space not created", tostring(result))
+		cx:toast("error", "KyoTern: space not created", tostring(result))
 		return
 	end
 	refresh(cx)
@@ -612,7 +657,7 @@ local function switch_and_toggle_space(cx, raw)
 			cx.sessions:switch(id)
 		end)
 		if not ok then
-			cx:toast("error", "Herdr: space not switched", tostring(err))
+			cx:toast("error", "KyoTern: space not switched", tostring(err))
 			return
 		end
 		set[id] = true
@@ -637,7 +682,7 @@ local function focus_tab(cx, raw)
 		end
 	end
 	if not target then
-		cx:toast("info", "Herdr", "That tab is no longer open")
+		cx:toast("info", "KyoTern", "That tab is no longer open")
 		return
 	end
 	local current = safe(function()
@@ -665,7 +710,7 @@ local function focus_agent(cx, raw)
 		return cx.session:tab_of(pane)
 	end, nil)
 	if not tab_id then
-		cx:toast("info", "Herdr", "That agent is no longer open")
+		cx:toast("info", "KyoTern", "That agent is no longer open")
 		return
 	end
 	local tabs = safe(function()
@@ -705,7 +750,7 @@ local function open_space(cx, raw)
 			cx.sessions:switch(id)
 		end)
 		if not ok then
-			cx:toast("error", "Herdr: space not switched", tostring(err))
+			cx:toast("error", "KyoTern: space not switched", tostring(err))
 			return
 		end
 	end
@@ -739,7 +784,7 @@ local function close_space(cx, raw)
 		cx.sessions:close(id)
 	end)
 	if not ok then
-		cx:toast("error", "Herdr: space not closed", tostring(err))
+		cx:toast("error", "KyoTern: space not closed", tostring(err))
 		return
 	end
 	local set = expanded_spaces(cx)
@@ -768,7 +813,7 @@ local function close_tab(cx, raw)
 		end
 	end
 	if closed == 0 then
-		cx:toast("info", "Herdr", "That tab is no longer open")
+		cx:toast("info", "KyoTern", "That tab is no longer open")
 		return
 	end
 	refresh(cx)
@@ -944,6 +989,10 @@ local function handle_action(cx, action)
 		cx:action("palette")
 	elseif action == "settings" then
 		cx:command("preferences")
+	elseif action == "width_down" then
+		adjust_sidebar_width(cx, -1)
+	elseif action == "width_up" then
+		adjust_sidebar_width(cx, 1)
 	elseif action == "apply" then
 		apply_layout(cx)
 	elseif action == "restore" then
@@ -993,7 +1042,7 @@ local function run_pending(cx)
 	for _, action in actions do
 		local ok, err = pcall(handle_action, cx, action)
 		if not ok then
-			tern.log.warn("herdr: action failed: " .. tostring(err))
+			tern.log.warn("kyotern: action failed: " .. tostring(err))
 		end
 	end
 	refresh(cx)
@@ -1079,15 +1128,16 @@ tern.ui.mount(MOUNT_ID, {
 		counts = { wait = 0, work = 0, idle = 0, off = 0, total = 0 },
 		summary = "",
 		agent_meta = "none yet",
+		sidebar_width = sidebar_width(),
 	},
 	event = on_mount_event,
 })
 
 tern.command({
 	id = "apply",
-	title = "Herdr: Apply layout",
+	title = "KyoTern: Apply layout",
 	icon = "terminal",
-	group = "Herdr",
+	group = "KyoTern",
 	run = function(cx)
 		apply_layout(cx)
 	end,
@@ -1095,9 +1145,9 @@ tern.command({
 
 tern.command({
 	id = "restore",
-	title = "Herdr: Restore Tern layout",
+	title = "KyoTern: Restore Tern layout",
 	icon = "terminal",
-	group = "Herdr",
+	group = "KyoTern",
 	run = function(cx)
 		restore_layout(cx)
 	end,
@@ -1105,9 +1155,9 @@ tern.command({
 
 tern.command({
 	id = "new-space",
-	title = "Herdr: New space",
+	title = "KyoTern: New space",
 	icon = "terminal",
-	group = "Herdr",
+	group = "KyoTern",
 	run = function(cx)
 		new_space(cx)
 	end,

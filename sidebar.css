@@ -477,6 +477,14 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+.hd-width-label {
+	flex: none;
+	min-width: 36px;
+	text-align: center;
+	font-size: 11px;
+	color: var(--hd-faint, var(--t4));
+	font-variant-numeric: tabular-nums;
+}
 
 .hd-foot-btn {
 	flex: none;
