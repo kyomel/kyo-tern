@@ -210,7 +210,7 @@ tern plugin reload herdr-layout
 ```
 
 Verify the plugin is loaded. `tern plugin list` must show
-`herdr-layout 0.2.0 KyoTern` with status `ready`.
+`herdr-layout 0.2.1 KyoTern` with status `ready`.
 
 ### Uninstall
 

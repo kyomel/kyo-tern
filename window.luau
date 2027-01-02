@@ -983,6 +983,8 @@ local function handle_action(cx, action)
 		new_space(cx)
 	elseif action == "new_tab" then
 		cx:command("new_tab")
+	elseif action == "new_tab_space" then
+		cx:command("new_tab")
 	elseif action == "files" then
 		cx:command("files")
 	elseif action == "palette" then
