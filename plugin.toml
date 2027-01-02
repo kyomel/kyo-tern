@@ -1,7 +1,7 @@
 schema = 1
 id = "herdr-layout"
 name = "KyoTern"
-version = "0.1.0"
+version = "0.2.0"
 description = "KyoTern: Herdr-style layout for Tern with spaces, task tabs, and agents in the sidebar, a Find-only top bar, and a rounded pane sheet."
 icon = "terminal"
 window = "window.luau"

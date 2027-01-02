@@ -123,6 +123,27 @@
 	color: var(--hd-muted, var(--t3));
 }
 
+.hd-sec-plus {
+	order: 0;
+}
+
+.hd-sec-count {
+	order: 1;
+}
+
+.hd-sec-tabplus {
+	order: 2;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 120ms ease;
+}
+
+.hd-sec-head:hover .hd-sec-tabplus,
+.hd-sec-head:focus-within .hd-sec-tabplus {
+	opacity: 1;
+	pointer-events: auto;
+}
+
 .hd-sec-count {
 	flex: 1;
 	min-width: 0;

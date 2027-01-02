@@ -33,7 +33,7 @@ Sidebar panel (default 268 px wide, adjustable from 200 to 480 px)
 │   ├── Command palette button: `⌘K`
 │   └── New tab button: `+`
 ├── SPACES (scrollable, fills the remaining height)
-│   ├── Section head: `SPACES`, space count, `+` new space button
+│   ├── Section head: `SPACES`, `+` new space button, space count, trailing `+` new tab in active space button (hover only)
 │   └── Space rows, each expandable
 │       ├── Drag grip on hover
 │       ├── State mark: accent for active, green for working, amber for waiting, muted otherwise
@@ -154,7 +154,8 @@ The panel refreshes on Tern window events: `focus`, `pane_created`,
 | Header | Click the folder icon | Toggle Tern's Files pane (`files` command) |
 | Header | Click `⌘K` | Open Tern's command palette |
 | Header | Click `+` | Open a new tab (`new_tab` command) |
-| SPACES head | Click `+` | Create a new space (`KyoTern: New space`) |
+| SPACES head | Click the `+` beside `SPACES` | Create a new space (`KyoTern: New space`) |
+| SPACES head | Hover the head, then click the trailing `+` | Open a new tab in the active space (`new_tab` command) |
 | Footer | Click `Settings` | Open Tern Preferences |
 | Footer | Click `-` or `+` next to the width label | Shrink or widen the sidebar in 20 px steps (200-480 px); the width is saved in plugin data |
 
@@ -209,7 +210,7 @@ tern plugin reload herdr-layout
 ```
 
 Verify the plugin is loaded. `tern plugin list` must show
-`herdr-layout 0.1.0 KyoTern` with status `ready`.
+`herdr-layout 0.2.0 KyoTern` with status `ready`.
 
 ### Uninstall
 
